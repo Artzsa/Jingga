@@ -34,19 +34,37 @@ body {
       radial-gradient(ellipse at 30% 20%, rgba(249,115,22,0.06) 0%, transparent 50%),
       radial-gradient(ellipse at 70% 80%, rgba(249,115,22,0.04) 0%, transparent 50%),
       var(--bg-primary);
-    overflow-y: auto;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .desktop-shell {
+    display: flex;
+    max-width: 1440px;
+    margin: 0 auto;
+    height: 100vh;
+    background: var(--bg-primary);
+    box-shadow: 0 0 60px rgba(0,0,0,0.3);
+  }
+
+  .main-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-left: 1px solid var(--glass-border);
   }
 
   #app {
-    max-width: 800px;
-    min-height: 100vh;
-    margin: 0 auto;
-    border-left: 1px solid var(--glass-border);
-    border-right: 1px solid var(--glass-border);
-    box-shadow: 0 0 60px rgba(0,0,0,0.3);
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
   }
 }
 

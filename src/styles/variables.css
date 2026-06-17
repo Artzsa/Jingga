@@ -100,6 +100,19 @@
   --glass-bg: rgba(35, 31, 27, 0.7);
   --glass-border: rgba(250, 245, 240, 0.08);
   --glass-blur: 20px;
+
+  /* === SIDEBAR === */
+  --sidebar-width: 220px;
+  --sidebar-bg: #14110f;
+  --sidebar-hover: rgba(255,255,255,0.04);
+  --topbar-height: 56px;
+
+  /* === DIMENSION COLORS === */
+  --dim-valensi: var(--jingga-500);
+  --dim-arousal: #eab308;
+  --dim-dominance: #22c55e;
+  --dim-kognitif: #8b5cf6;
+  --dim-sosial: #3b82f6;
 }
 
 @media (min-width: 768px) {

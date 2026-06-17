@@ -43,6 +43,9 @@ export function renderJournal(data = {}) {
       ></textarea>
     </div>
 
+    <!-- Live analysis preview -->
+    <div id="live-analysis-container" style="display:none" class="mt-4 animate-in animate-delay-3"></div>
+
     <div class="journal-actions mt-6 animate-in animate-delay-3">
       <button class="btn btn-primary btn-lg btn-block" id="btn-finish" disabled>
         ✨ Selesai Menulis
@@ -53,11 +56,56 @@ export function renderJournal(data = {}) {
 
   let draft = '';
   let wordCount = 0;
+  let analysisTimer = null;
 
   const autoSave = debounce(() => {
     const status = el.querySelector('#autosave-status');
     if (status) { status.textContent = '✓ tersimpan'; setTimeout(() => { if (status) status.textContent = '—'; }, 2000); }
   }, 1500);
+
+  function updateLiveAnalysis(text) {
+    const container = el.querySelector('#live-analysis-container');
+    if (!container) return;
+    const wc = text.trim().split(/\s+/).filter(Boolean).length;
+    if (wc < 5) { container.style.display = 'none'; return; }
+    container.style.display = '';
+
+    const analysis = analyzeEntry(text);
+    const a = analysis;
+
+    const dims = [
+      { icon:'😊', label:'Perasaan', value:normalize(a.valensi,-1,1), color:'var(--dim-valensi)' },
+      { icon:'⚡', label:'Energi', value:normalizeArousal(a.arousal), color:'var(--dim-arousal)' },
+      { icon:'🦁', label:'Kendali', value:normalize(a.dominance,0,5), color:'var(--dim-dominance)' },
+      { icon:'🧠', label:'Pola Pikir', value:(1-a.cdi)*100, color:'var(--dim-kognitif)' },
+      { icon:'🤝', label:'Koneksi', value:normalize(a.social,-1,1), color:'var(--dim-sosial)' },
+    ];
+
+    container.innerHTML = `
+      <div class="live-analysis">
+        <div class="live-analysis-header">
+          <span>🧠</span>
+          Analisis Real-time
+        </div>
+        <div class="live-analysis-body">
+          ${dims.map(d => `
+            <div class="dim-progress">
+              <span class="dim-progress-icon">${d.icon}</span>
+              <span class="dim-progress-label">${d.label}</span>
+              <div class="dim-progress-track">
+                <div class="dim-progress-fill" style="width:${d.value}%;background:${d.color}"></div>
+              </div>
+              <span class="dim-progress-value">${Math.round(d.value)}</span>
+            </div>
+          `).join('')}
+          ${a.profil ? `<div class="live-analysis-insight">💡 ${a.profil}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function normalize(val, mn, mx) { return Math.round(((val-mn)/(mx-mn))*100); }
+  function normalizeArousal(val) { return Math.round(100*Math.exp(-Math.pow(val-2.8,2)/8)); }
 
   setTimeout(() => {
     const textarea = el.querySelector('#journal-textarea');
@@ -80,6 +128,14 @@ export function renderJournal(data = {}) {
       hintEl.style.display = wordCount >= 10 ? 'none' : '';
 
       autoSave();
+
+      clearTimeout(analysisTimer);
+      analysisTimer = setTimeout(() => updateLiveAnalysis(draft), 400);
+    });
+
+    // Initial analysis on focus
+    textarea.addEventListener('focus', () => {
+      if (draft.trim().split(/\s+/).filter(Boolean).length >= 5) updateLiveAnalysis(draft);
     });
 
     // Focus textarea

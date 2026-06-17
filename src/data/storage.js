@@ -120,15 +120,15 @@ export function getEntriesRange(daysBack) {
 // === SETTINGS (encrypted) ===
 export function getSettings() {
   const raw = localStorage.getItem(KEYS.settings);
-  if (!raw) return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' };
+  if (!raw) return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark', displayName: 'Jingga User' };
   if (!_masterKey) {
-    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' }; }
+    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark', displayName: 'Jingga User' }; }
   }
   try {
     const bytes = CryptoJS.AES.decrypt(raw, _masterKey);
     return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
   } catch {
-    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' }; }
+    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark', displayName: 'Jingga User' }; }
   }
 }
 

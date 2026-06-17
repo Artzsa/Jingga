@@ -1,6 +1,7 @@
 // === JINGGA SETTINGS ===
 import { navigate, renderNav } from './app.js';
 import { getSettings, saveSettings, clearAllData, getAllEntries, getSecurityQuestion, hasSecurityQuestion, removeSecurityQuestion } from '../data/storage.js';
+import { escapeHtml } from '../utils/helpers.js';
 
 export function renderSettings() {
   const el = document.createElement('div');
@@ -15,8 +16,17 @@ export function renderSettings() {
       <p class="text-muted mt-1">Kontrol penuh ada di tanganmu</p>
     </div>
 
-    <!-- Privacy Mode -->
+    <!-- Display Name -->
     <div class="card mt-6 animate-in animate-delay-1">
+      <h3 class="mb-4">✏️ Nama Tampilan</h3>
+      <div>
+        <input type="text" id="display-name-input" value="${escapeHtml(settings.displayName || 'Jingga User')}" placeholder="Nama kamu..." maxlength="30" autocomplete="off">
+        <p class="text-muted mt-2" style="font-size:var(--fs-xs)">Akan tampil di sidebar</p>
+      </div>
+    </div>
+
+    <!-- Privacy Mode -->
+    <div class="card mt-4 animate-in animate-delay-1">
       <h3 class="mb-4">🔒 Mode Privasi</h3>
       <div class="privacy-options">
         <label class="privacy-option ${settings.privacyMode === 'full' ? 'active' : ''}">
@@ -118,6 +128,12 @@ export function renderSettings() {
         settings.privacyMode = radio.value;
         saveSettings(settings);
       });
+    });
+
+    // Display Name
+    el.querySelector('#display-name-input')?.addEventListener('input', (e) => {
+      settings.displayName = e.target.value.trim() || 'Jingga User';
+      saveSettings(settings);
     });
 
     // Auto delete

@@ -150,6 +150,15 @@ export function renderDashboard() {
     </div>
     </div>
 
+    <!-- 5 Dimension Progress Bars -->
+    <div class="card mt-4 animate-in animate-delay-2">
+      <div class="flex items-center gap-2 mb-4">
+        <h3>📊 Rata-rata 5 Dimensi</h3>
+        <span class="text-muted" style="font-size:var(--fs-xs)">7 hari terakhir</span>
+      </div>
+      ${renderDimBars(thisWeekRadar || [50,50,50,50,50])}
+    </div>
+
     <!-- Insights -->
     ${insights.length>0?`
     <div class="card mt-4 animate-in animate-delay-3" style="border-left:3px solid var(--jingga-400)">
@@ -260,3 +269,23 @@ function jwiBahasa(zona) {
 function normalize(val,min,max){return Math.round(((val-min)/(max-min))*100)}
 function normalizeArousal(val){return Math.round(100*Math.exp(-Math.pow(val-2.8,2)/8))}
 function rataRata(arr){return arr.length>0?arr.reduce((x,y)=>x+y,0)/arr.length:50}
+
+function renderDimBars(data) {
+  const dims = [
+    { icon:'😊', label:'Perasaan', value:data[0], color:'var(--dim-valensi)' },
+    { icon:'⚡', label:'Energi',    value:data[1], color:'var(--dim-arousal)' },
+    { icon:'🦁', label:'Kendali',   value:data[2], color:'var(--dim-dominance)' },
+    { icon:'🧠', label:'Pola Pikir',value:data[3], color:'var(--dim-kognitif)' },
+    { icon:'🤝', label:'Koneksi',   value:data[4], color:'var(--dim-sosial)' },
+  ];
+  return dims.map(d => `
+    <div class="dim-progress">
+      <span class="dim-progress-icon">${d.icon}</span>
+      <span class="dim-progress-label">${d.label}</span>
+      <div class="dim-progress-track">
+        <div class="dim-progress-fill" style="width:${d.value}%;background:${d.color}"></div>
+      </div>
+      <span class="dim-progress-value">${d.value}</span>
+    </div>
+  `).join('');
+}
