@@ -2,7 +2,7 @@
 import { navigate, renderNav } from './app.js';
 import { getAllEntries, deleteEntry } from '../data/storage.js';
 import { getJWIZona } from '../engine/analyzer.js';
-import { formatTanggal, formatWaktu, MOOD_EMOJI } from '../utils/helpers.js';
+import { formatTanggal, formatWaktu, MOOD_EMOJI, escapeHtml } from '../utils/helpers.js';
 
 export function renderHistory() {
   const el = document.createElement('div');
@@ -43,7 +43,7 @@ export function renderHistory() {
               </div>
               ${zona ? `<div class="jwi-badge" style="width:32px;height:32px;font-size:var(--fs-xs);background:${zona.bg};color:${zona.color}">${Math.round(entry.analysis.jwi)}</div>` : ''}
             </div>
-            <p style="font-size:var(--fs-sm);color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${entry.text}</p>
+            <p style="font-size:var(--fs-sm);color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(entry.text)}</p>
             <div class="flex justify-between items-center mt-3">
               <span style="font-size:var(--fs-xs);color:var(--text-muted)">${entry.analysis?.wordCount || 0} kata</span>
               <div class="flex gap-2">

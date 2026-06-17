@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jingga Sanctuary — Dashboard Jurnal Emosi</title>
+<!-- BEGIN: External Resources -->
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tabler Icons via CDN -->
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet"/>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- END: External Resources -->
+<!-- BEGIN: Custom Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#E8601C',   // Jingga Brand
+              secondary: '#BA7517', // Gold/Muted Orange
+              accent: '#FAEEDA',    // Cream Light
+              dark: '#633806',      // Dark Brown Text
+            },
+            jingga: {
+              green: '#0F6E56',
+              red: '#A32D2D',
+              purple: '#534AB7',
+              bg: '#FDFCFB',
+              border: '#E5E7EB',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- END: Custom Configuration -->
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="layout-and-components">
+    body {
+      background-color: #F8F9FA;
+      color: #374151;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: white;
+      box-shadow: 0 4px 24px -2px rgba(0,0,0,0.05);
+    }
+
+    .sidebar-nav-item {
+      @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-200;
+    }
+    .sidebar-nav-item.active {
+      @apply bg-brand-accent text-brand-dark font-medium;
+    }
+    .sidebar-nav-item:not(.active) {
+      @apply text-gray-500 hover:bg-gray-50 hover:text-gray-900;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 10px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .dim-progress-bar {
+      height: 6px;
+      border-radius: 3px;
+      background-color: #F3F4F6;
+      overflow: hidden;
+      flex-grow: 1;
+    }
+
+    .streak-dot {
+      @apply w-7 h-7 rounded-full flex items-center justify-center text-[10px] border font-medium;
+    }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="font-sans antialiased">
+<!-- BEGIN: Application Shell -->
+<div class="app-shell border-x border-gray-200">
+<!-- BEGIN: Sidebar -->
+<aside class="bg-gray-50 border-r border-gray-200 flex flex-col h-screen sticky top-0" data-purpose="sidebar">
+<div class="p-6">
+<!-- Logo -->
+<div class="flex items-center gap-3 mb-8">
+<div class="w-8 h-8 bg-brand-primary rounded-full flex items-center justify-center text-white font-bold text-lg">
+            J
+          </div>
+<span class="text-xl font-semibold tracking-tight text-gray-900">Jingga</span>
+</div>
+<!-- Main Nav -->
+<nav class="space-y-1">
+<button class="sidebar-nav-item active w-full" id="nav-dashboard" onclick="switchView('dashboard')">
+<i class="ti ti-layout-dashboard text-lg"></i>
+            Dashboard
+          </button>
+<button class="sidebar-nav-item w-full text-left" id="nav-tulis" onclick="switchView('tulis')">
+<i class="ti ti-pencil text-lg"></i>
+            Tulis Jurnal
+          </button>
+<button class="sidebar-nav-item w-full text-left" id="nav-entri" onclick="switchView('entri')">
+<i class="ti ti-books text-lg"></i>
+            Semua Entri
+          </button>
+</nav>
+<!-- Analytics Nav -->
+<div class="mt-8">
+<p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Laporan</p>
+<nav class="space-y-1">
+<button class="sidebar-nav-item w-full text-left">
+<i class="ti ti-chart-radar text-lg"></i>
+              Tren Emosi
+            </button>
+<button class="sidebar-nav-item w-full text-left">
+<i class="ti ti-calendar-stats text-lg"></i>
+              Ringkasan Bulanan
+            </button>
+</nav>
+</div>
+</div>
+<!-- User Profile Profile -->
+<div class="mt-auto p-4 border-t border-gray-200">
+<div class="flex items-center gap-3 px-2">
+<div class="w-9 h-9 rounded-full bg-brand-accent text-brand-dark flex items-center justify-center font-semibold text-sm">
+            AZ
+          </div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-medium text-gray-900 truncate">Alzsa</p>
+<p class="text-[11px] text-gray-500">PIN Aktif</p>
+</div>
+<button class="text-gray-400 hover:text-gray-600">
+<i class="ti ti-lock text-lg"></i>
+</button>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main Content -->
+<main class="flex flex-col h-screen overflow-hidden">
+<!-- BEGIN: Topbar -->
+<header class="h-16 border-b border-gray-200 flex items-center justify-between px-8 bg-white/80 backdrop-blur-md z-10">
+<h1 class="text-base font-semibold text-gray-800" id="topbar-title">Hari ini</h1>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 font-medium" onclick="switchView('entri')">
+            Arsip
+          </button>
+<button class="px-4 py-2 text-sm bg-brand-primary text-white rounded-lg hover:bg-orange-600 font-medium flex items-center gap-2" onclick="switchView('tulis')">
+<i class="ti ti-plus text-sm"></i>
+            Entri Baru
+          </button>
+</div>
+</header>
+<!-- END: Topbar -->
+<!-- BEGIN: Content Scroll Area -->
+<div class="flex-1 overflow-y-auto custom-scroll p-8">
+<!-- BEGIN: Dashboard View -->
+<section class="view active space-y-6" id="view-dashboard">
+<!-- JWI Banner -->
+<div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex items-center gap-8">
+<div class="relative flex flex-col items-center justify-center w-20 h-20 rounded-full border-[3px] border-brand-primary bg-white">
+<span class="text-2xl font-bold text-brand-primary">72</span>
+<span class="text-[9px] font-bold text-gray-400 uppercase">JWI</span>
+</div>
+<div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-brand-dark text-xs font-semibold mb-2">
+<span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                Functioning
+              </span>
+<h2 class="text-lg font-semibold text-gray-900">Kamu cukup baik hari ini</h2>
+<p class="text-sm text-gray-500">Emosi campur aduk tapi masih terkendali. Skor lebih tinggi 8 poin dari rata-rata minggu lalu.</p>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- 5-Dimension Card -->
+<div class="bg-white border border-gray-200 rounded-2xl p-6">
+<div class="flex items-center gap-2 mb-6 text-sm font-medium text-gray-500">
+<i class="ti ti-radar text-brand-primary"></i>
+                5 Dimensi Emosi
+              </div>
+<div class="space-y-4">
+<!-- Valensi -->
+<div class="flex items-center gap-4">
+<span class="w-20 text-xs text-gray-500">Valensi</span>
+<div class="dim-progress-bar">
+<div class="h-full bg-brand-primary" style="width: 65%"></div>
+</div>
+<span class="w-8 text-[11px] text-right text-gray-400">+0.3</span>
+</div>
+<!-- Arousal -->
+<div class="flex items-center gap-4">
+<span class="w-20 text-xs text-gray-500">Arousal</span>
+<div class="dim-progress-bar">
+<div class="h-full bg-brand-secondary" style="width: 55%"></div>
+</div>
+<span class="w-8 text-[11px] text-right text-gray-400">2.8</span>
+</div>
+<!-- Dominance -->
+<div class="flex items-center gap-4">
+<span class="w-20 text-xs text-gray-500">Dominance</span>
+<div class="dim-progress-bar">
+<div class="h-full bg-jingga-green" style="width: 70%"></div>
+</div>
+<span class="w-8 text-[11px] text-right text-gray-400">3.5</span>
+</div>
+<!-- Kognitif -->
+<div class="flex items-center gap-4">
+<span class="w-20 text-xs text-gray-500">Kognitif</span>
+<div class="dim-progress-bar">
+<div class="h-full bg-jingga-red" style="width: 18%"></div>
+</div>
+<span class="w-8 text-[11px] text-right text-gray-400">0.18</span>
+</div>
+<!-- Sosial -->
+<div class="flex items-center gap-4">
+<span class="w-20 text-xs text-gray-500">Sosial</span>
+<div class="dim-progress-bar">
+<div class="h-full bg-jingga-purple" style="width: 72%"></div>
+</div>
+<span class="w-8 text-[11px] text-right text-gray-400">+0.4</span>
+</div>
+</div>
+</div>
+<!-- Trend Card -->
+<div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col">
+<div class="flex items-center gap-2 mb-6 text-sm font-medium text-gray-500">
+<i class="ti ti-chart-bar text-brand-primary"></i>
+                JWI 7 Hari Terakhir
+              </div>
+<!-- Simple Chart Placeholder -->
+<div class="flex items-end justify-between gap-2 h-32 px-2 mb-6">
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-brand-accent border border-orange-100 rounded-t-sm" style="height: 40%"></div>
+<span class="text-[10px] text-gray-400">Sen</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-brand-accent border border-orange-100 rounded-t-sm" style="height: 60%"></div>
+<span class="text-[10px] text-gray-400">Sel</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-orange-100 border border-orange-200 rounded-t-sm" style="height: 35%"></div>
+<span class="text-[10px] text-gray-400">Rab</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-brand-accent border border-orange-100 rounded-t-sm" style="height: 50%"></div>
+<span class="text-[10px] text-gray-400">Kam</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-green-100 border border-green-200 rounded-t-sm" style="height: 75%"></div>
+<span class="text-[10px] text-gray-400">Jum</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-full bg-brand-accent border border-orange-100 rounded-t-sm" style="height: 55%"></div>
+<span class="text-[10px] text-gray-400">Sab</span>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1 relative">
+<span class="absolute -top-5 text-[10px] font-bold text-jingga-green">72</span>
+<div class="w-full bg-jingga-green/20 border border-jingga-green rounded-t-sm" style="height: 85%"></div>
+<span class="text-[10px] text-brand-primary font-bold">Hri</span>
+</div>
+</div>
+<!-- Streak Section -->
+<div class="mt-auto border-t border-gray-100 pt-4">
+<div class="flex items-center gap-1.5 mb-3 text-[13px] font-medium text-gray-600">
+<i class="ti ti-flame text-brand-primary"></i>
+                  Streak Menulis
+                </div>
+<div class="flex gap-2">
+<div class="streak-dot bg-brand-primary text-white border-brand-primary">S</div>
+<div class="streak-dot bg-brand-primary text-white border-brand-primary">S</div>
+<div class="streak-dot bg-white text-gray-300 border-gray-200">R</div>
+<div class="streak-dot bg-brand-primary text-white border-brand-primary">K</div>
+<div class="streak-dot bg-brand-primary text-white border-brand-primary">J</div>
+<div class="streak-dot bg-brand-primary text-white border-brand-primary">S</div>
+<div class="streak-dot bg-brand-primary text-white border-brand-primary ring-2 ring-brand-primary ring-offset-2">M</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Entries -->
+<div class="space-y-4">
+<div class="flex items-center gap-2 text-sm font-medium text-gray-500">
+<i class="ti ti-clock"></i>
+              Entri Terbaru
+            </div>
+<div class="space-y-3">
+<!-- Entry Item 1 -->
+<div class="p-4 bg-white border border-gray-200 rounded-xl hover:border-brand-primary cursor-pointer transition-colors">
+<div class="flex justify-between items-center mb-2">
+<span class="text-xs text-gray-400 font-medium">Hari ini, 09:41</span>
+<span class="text-xs font-bold text-jingga-green">🟢 72</span>
+</div>
+<p class="text-sm text-gray-600 leading-relaxed line-clamp-2 mb-3">
+                  Pagi ini lumayan produktif, berhasil selesaikan dua ilustrasi untuk batch microstock. Meskipun lelah tapi rasanya puas...
+                </p>
+<div class="flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10px] text-gray-500">kerja</span>
+<span class="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10px] text-gray-500">produktif</span>
+<span class="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10px] text-gray-500">lelah</span>
+</div>
+</div>
+<!-- Entry Item 2 -->
+<div class="p-4 bg-white border border-gray-200 rounded-xl hover:border-brand-primary cursor-pointer transition-colors">
+<div class="flex justify-between items-center mb-2">
+<span class="text-xs text-gray-400 font-medium">Kemarin, 22:15</span>
+<span class="text-xs font-bold text-brand-secondary">🟡 61</span>
+</div>
+<p class="text-sm text-gray-600 leading-relaxed line-clamp-2 mb-3">
+                  Nggak tau kenapa overthinking lagi malam ini. Kepikiran deadline yang numpuk, tapi coba tarik napas dulu...
+                </p>
+<div class="flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10px] text-gray-500">malam</span>
+<span class="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10px] text-gray-500">overthinking</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Dashboard View -->
+<!-- BEGIN: Write View (Hidden by default) -->
+<section class="view space-y-6" id="view-tulis">
+<div class="max-w-3xl mx-auto">
+<div class="mb-6">
+<p class="text-xs text-gray-400 mb-1">Selasa, 17 Juni 2025 • 10:23</p>
+<input class="w-full bg-transparent border-none p-0 text-2xl font-bold text-gray-900 focus:ring-0 placeholder-gray-300" placeholder="Judul entri (opsional)" type="text"/>
+</div>
+<div class="border border-gray-200 rounded-2xl bg-white overflow-hidden shadow-sm">
+<div class="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center gap-2">
+<button class="p-1.5 hover:bg-white rounded text-gray-500"><i class="ti ti-bold"></i></button>
+<button class="p-1.5 hover:bg-white rounded text-gray-500"><i class="ti ti-italic"></i></button>
+<button class="p-1.5 hover:bg-white rounded text-gray-500"><i class="ti ti-list"></i></button>
+<div class="w-px h-4 bg-gray-200 mx-1"></div>
+<button class="p-1.5 hover:bg-white rounded text-gray-500"><i class="ti ti-mood-smile"></i></button>
+</div>
+<textarea class="w-full min-h-[320px] p-6 border-none focus:ring-0 text-gray-700 leading-relaxed text-lg resize-none" placeholder="Bagaimana harimu hari ini?">Pagi ini lumayan produktif, berhasil selesaikan dua ilustrasi untuk batch microstock. Meskipun lelah tapi rasanya puas banget. Tapi sempat overthinking soal apakah gambar-gambar ini bakal approved atau tidak di Shutterstock...</textarea>
+</div>
+<!-- Analysis Preview -->
+<div class="mt-8 border border-gray-200 rounded-2xl overflow-hidden bg-white">
+<div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center gap-2 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
+<i class="ti ti-brain text-brand-primary"></i>
+                Analisis Real-time
+              </div>
+<div class="p-6">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+<div class="p-3 bg-gray-50 rounded-xl">
+<p class="text-[10px] text-gray-400 mb-1 uppercase font-bold">Valensi</p>
+<p class="text-lg font-bold text-jingga-green">+0.38</p>
+<div class="w-full h-1 bg-gray-200 rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-jingga-green" style="width: 69%"></div>
+</div>
+</div>
+<div class="p-3 bg-gray-50 rounded-xl">
+<p class="text-[10px] text-gray-400 mb-1 uppercase font-bold">Arousal</p>
+<p class="text-lg font-bold text-brand-secondary">2.9</p>
+<div class="w-full h-1 bg-gray-200 rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-brand-secondary" style="width: 58%"></div>
+</div>
+</div>
+<div class="p-3 bg-gray-50 rounded-xl">
+<p class="text-[10px] text-gray-400 mb-1 uppercase font-bold">Dominance</p>
+<p class="text-lg font-bold text-jingga-green">3.4</p>
+<div class="w-full h-1 bg-gray-200 rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-jingga-green" style="width: 68%"></div>
+</div>
+</div>
+<div class="p-3 bg-gray-50 rounded-xl">
+<p class="text-[10px] text-gray-400 mb-1 uppercase font-bold">Kognitif</p>
+<p class="text-lg font-bold text-brand-secondary">0.22</p>
+<div class="w-full h-1 bg-gray-200 rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-brand-secondary" style="width: 22%"></div>
+</div>
+</div>
+</div>
+<div class="bg-brand-accent/50 border-l-4 border-brand-primary p-4 rounded-r-lg">
+<p class="text-sm text-brand-dark leading-relaxed">
+                    Tulisanmu menunjukkan campuran antara kepuasan dan kekhawatiran. Kata "overthinking" dan "approved" menandakan sedikit distorsi kognitif — kamu mengantisipasi hasil negatif sebelum terjadi.
+                  </p>
+</div>
+</div>
+</div>
+<div class="mt-8 flex justify-end gap-3">
+<button class="px-6 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900">Batalkan</button>
+<button class="px-6 py-2.5 text-sm font-medium bg-brand-primary text-white rounded-xl hover:bg-orange-600 flex items-center gap-2 shadow-sm">
+<i class="ti ti-device-floppy"></i>
+                Simpan Entri
+              </button>
+</div>
+</div>
+</section>
+<!-- END: Write View -->
+<!-- BEGIN: History View (Hidden by default) -->
+<section class="view space-y-4" id="view-entri">
+<div class="flex items-center gap-4 mb-6">
+<div class="relative flex-1">
+<i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+<input class="w-full pl-10 pr-4 py-2 border-gray-200 rounded-xl focus:ring-brand-primary focus:border-brand-primary text-sm" placeholder="Cari isi jurnal..." type="text"/>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50">
+<i class="ti ti-filter"></i>
+               Filter
+             </button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Archive Item -->
+<div class="p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="text-sm font-semibold text-gray-900 mb-0.5">Deadline Batch Microstock</h3>
+<p class="text-[11px] text-gray-400">17 Jun 2025 • 09:41</p>
+</div>
+<span class="text-xs font-bold text-jingga-green">🟢 72</span>
+</div>
+<p class="text-xs text-gray-500 line-clamp-3 mb-4 leading-relaxed">
+                  Pagi ini lumayan produktif, berhasil selesaikan dua ilustrasi untuk batch microstock...
+                </p>
+<div class="flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-gray-50 text-[10px] text-gray-400 border border-gray-100">kerja</span>
+</div>
+</div>
+<div class="p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="text-sm font-semibold text-gray-900 mb-0.5">Malam yang Berisik</h3>
+<p class="text-[11px] text-gray-400">16 Jun 2025 • 22:15</p>
+</div>
+<span class="text-xs font-bold text-brand-secondary">🟡 61</span>
+</div>
+<p class="text-xs text-gray-500 line-clamp-3 mb-4 leading-relaxed">
+                  Nggak tau kenapa overthinking lagi malam ini. Kepikiran deadline yang numpuk...
+                </p>
+<div class="flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-gray-50 text-[10px] text-gray-400 border border-gray-100">overthinking</span>
+</div>
+</div>
+<div class="p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition-shadow opacity-70">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="text-sm font-semibold text-gray-900 mb-0.5">Penolakan Proposal</h3>
+<p class="text-[11px] text-gray-400">14 Jun 2025 • 20:30</p>
+</div>
+<span class="text-xs font-bold text-brand-primary">🟠 48</span>
+</div>
+<p class="text-xs text-gray-500 line-clamp-3 mb-4 leading-relaxed">
+                  Hari yang berat. Proposal ditolak lagi, rasanya capek banget buat coba terus...
+                </p>
+<div class="flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-gray-50 text-[10px] text-gray-400 border border-gray-100">kecewa</span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: History View -->
+</div>
+<!-- END: Content Scroll Area -->
+</main>
+<!-- END: Main Content -->
+</div>
+<!-- END: Application Shell -->
+<!-- BEGIN: Logic -->
+<script data-purpose="view-switching">
+    /**
+     * Function to switch between views and update sidebar status
+     */
+    function switchView(viewName) {
+      // Hide all views
+      const views = document.querySelectorAll('.view');
+      views.forEach(view => view.classList.remove('active'));
+
+      // Show requested view
+      const targetView = document.getElementById('view-' + viewName);
+      if(targetView) targetView.classList.add('active');
+
+      // Update Topbar Title
+      const titles = {
+        'dashboard': 'Hari ini',
+        'tulis': 'Tulis Jurnal Baru',
+        'entri': 'Semua Entri Jurnal'
+      };
+      document.getElementById('topbar-title').innerText = titles[viewName] || 'Jingga Sanctuary';
+
+      // Update Sidebar Nav State
+      const navItems = document.querySelectorAll('.sidebar-nav-item');
+      navItems.forEach(item => item.classList.remove('active'));
+      const activeNav = document.getElementById('nav-' + viewName);
+      if(activeNav) activeNav.classList.add('active');
+
+      // Scroll to top
+      document.querySelector('.custom-scroll').scrollTop = 0;
+    }
+  </script>
+<!-- END: Logic -->
+</body></html>

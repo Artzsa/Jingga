@@ -1,7 +1,7 @@
 // === JINGGA HOME SCREEN ===
 import { navigate, renderNav } from './app.js';
 import { getAllEntries, loadDemoData } from '../data/storage.js';
-import { sapaan, getStreakDays, formatTanggal, MOOD_EMOJI } from '../utils/helpers.js';
+import { sapaan, getStreakDays, formatTanggal, MOOD_EMOJI, escapeHtml } from '../utils/helpers.js';
 import { getJWIZona, pilihPrompt } from '../engine/analyzer.js';
 
 export function renderHome() {
@@ -30,6 +30,7 @@ export function renderHome() {
       </div>
     </div>
 
+    <div class="home-grid">
     ${streak > 0 ? `
     <div class="streak-card card animate-in animate-delay-1">
       <div class="flex items-center gap-3">
@@ -62,16 +63,17 @@ export function renderHome() {
     <button class="btn btn-primary btn-lg btn-block animate-in animate-delay-3" id="btn-write">
       ✍️ Mulai Menulis
     </button>
+    </div>
 
     ${lastEntry ? `
-    <div class="mt-6 animate-in animate-delay-4">
+    <div class="home-grid-full mt-6 animate-in animate-delay-4">
       <h3 class="mb-4">Entri Terakhir</h3>
       <div class="card last-entry-card" id="last-entry">
         <div class="flex items-center justify-between mb-2">
           <span class="text-muted" style="font-size:var(--fs-sm)">${formatTanggal(lastEntry.createdAt)}</span>
           <span style="font-size:1.3rem">${MOOD_EMOJI[lastEntry.moodPre - 1] || '😐'}</span>
         </div>
-        <p class="text-muted" style="font-size:var(--fs-sm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${lastEntry.text}</p>
+        <p class="text-muted" style="font-size:var(--fs-sm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(lastEntry.text)}</p>
         ${lastEntry.analysis ? `
         <div class="flex items-center gap-2 mt-3">
           <div class="jwi-badge" style="width:36px;height:36px;font-size:var(--fs-sm);background:${getJWIZona(lastEntry.analysis.jwi).bg};color:${getJWIZona(lastEntry.analysis.jwi).color}">

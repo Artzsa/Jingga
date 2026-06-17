@@ -1,0 +1,13 @@
+{
+  "name": "Jingga — Jurnal Emosi Cerdas",
+  "short_name": "Jingga",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0d0b",
+  "theme_color": "#e85d04",
+  "description": "Jurnal emosi cerdas berbasis NLP Bahasa Indonesia, sepenuhnya privat.",
+  "icons": [
+    { "src": "/jingga-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/favicon.svg", "sizes": "48x48", "type": "image/svg+xml" }
+  ]
+}

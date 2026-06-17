@@ -67,13 +67,18 @@ export function renderNav() {
     item.id = `nav-${screen}`;
     item.innerHTML = `
       <span class="nav-icon">${NAV_CONFIG[screen].icon}</span>
-      <span>${NAV_CONFIG[screen].label}</span>
+      <span class="nav-label">${NAV_CONFIG[screen].label}</span>
     `;
     item.addEventListener('click', () => navigate(screen));
     nav.appendChild(item);
   });
 
-  document.body.appendChild(nav);
+  const app = document.getElementById('app');
+  if (window.innerWidth >= 768) {
+    app.prepend(nav);
+  } else {
+    document.body.appendChild(nav);
+  }
 }
 
 function updateNav(name) {

@@ -108,8 +108,9 @@ export function renderReflection(data = {}) {
       </div>
     </div>
 
+    <div class="reflection-top">
     <!-- Mood Map Radar -->
-    <div class="card mt-6 animate-in animate-delay-1">
+    <div class="card animate-in animate-delay-1">
       <div class="flex items-center justify-between mb-1">
         <h3>🎯 Peta Emosi</h3>
         <button class="info-btn" id="btn-radar-info">❓ Cara baca</button>
@@ -150,10 +151,13 @@ export function renderReflection(data = {}) {
       </div>
     </div>
 
+    <div>
     <!-- Interpretasi -->
-    <div class="card mt-4 animate-in animate-delay-2">
+    <div class="card animate-in animate-delay-2">
       <h3 class="mb-2">💬 Apa artinya?</h3>
       <p style="line-height:1.8;color:var(--text-secondary)">${a.profil}</p>
+    </div>
+    </div>
     </div>
 
     <!-- Cognitive Distortions -->

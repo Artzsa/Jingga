@@ -94,3 +94,9 @@ export function getDaysAgo(n) {
   d.setHours(0,0,0,0);
   return d;
 }
+
+export function escapeHtml(str) {
+  if (typeof str !== 'string') return str;
+  const map = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' };
+  return str.replace(/[&<>"']/g, ch => map[ch]);
+}

@@ -7,41 +7,69 @@ const KEYS = {
   settings: 'jingga_settings',
   pin: 'jingga_pin',
   onboarded: 'jingga_onboarded',
+  recovery: 'jingga_recovery',
+  master: 'jingga_master',
+  backup: 'jingga_backup',
+  salt: 'jingga_salt',
 };
 
-let _key = null;
+const DEFAULT_SALT = 'jingga-salt-2024';
+let _masterKey = null;
 
-export function setEncryptionKey(pin) {
-  _key = CryptoJS.PBKDF2(pin, 'jingga-salt-2024', { keySize: 256/32, iterations: 1000 }).toString();
+function getSalt() {
+  return localStorage.getItem(KEYS.salt) || DEFAULT_SALT;
+}
+
+function deriveKey(input) {
+  return CryptoJS.PBKDF2(input, getSalt(), { keySize: 256/32, iterations: 1000 }).toString();
 }
 
 function encrypt(data) {
-  if (!_key) return JSON.stringify(data);
-  return CryptoJS.AES.encrypt(JSON.stringify(data), _key).toString();
+  if (!_masterKey) return JSON.stringify(data);
+  return CryptoJS.AES.encrypt(JSON.stringify(data), _masterKey).toString();
 }
 
 function decrypt(ciphertext) {
-  if (!_key) {
+  if (!_masterKey) {
     try { return JSON.parse(ciphertext); } catch { return null; }
   }
   try {
-    const bytes = CryptoJS.AES.decrypt(ciphertext, _key);
+    const bytes = CryptoJS.AES.decrypt(ciphertext, _masterKey);
     return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
   } catch { return null; }
 }
 
-// === PIN ===
+// === PIN & MASTER KEY ===
 export function setPIN(pin) {
   const hash = CryptoJS.SHA256(pin).toString();
   localStorage.setItem(KEYS.pin, hash);
-  setEncryptionKey(pin);
+
+  if (!_masterKey) {
+    _masterKey = CryptoJS.lib.WordArray.random(256/32).toString();
+    if (!localStorage.getItem(KEYS.salt)) {
+      localStorage.setItem(KEYS.salt, CryptoJS.lib.WordArray.random(128/32).toString());
+    }
+  }
+
+  const pinKey = deriveKey(pin);
+  localStorage.setItem(KEYS.master, CryptoJS.AES.encrypt(_masterKey, pinKey).toString());
 }
 
 export function verifyPIN(pin) {
   const stored = localStorage.getItem(KEYS.pin);
   if (!stored) return false;
   const ok = CryptoJS.SHA256(pin).toString() === stored;
-  if (ok) setEncryptionKey(pin);
+  if (ok) {
+    const pinKey = deriveKey(pin);
+    const encryptedMaster = localStorage.getItem(KEYS.master);
+    if (encryptedMaster) {
+      try {
+        _masterKey = CryptoJS.AES.decrypt(encryptedMaster, pinKey).toString(CryptoJS.enc.Utf8);
+      } catch { return false; }
+    } else {
+      _masterKey = pinKey;
+    }
+  }
   return ok;
 }
 
@@ -89,21 +117,98 @@ export function getEntriesRange(daysBack) {
   return getAllEntries().filter(e => new Date(e.createdAt) >= cutoff);
 }
 
-// === SETTINGS ===
+// === SETTINGS (encrypted) ===
 export function getSettings() {
   const raw = localStorage.getItem(KEYS.settings);
   if (!raw) return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' };
-  try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' }; }
+  if (!_masterKey) {
+    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' }; }
+  }
+  try {
+    const bytes = CryptoJS.AES.decrypt(raw, _masterKey);
+    return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+  } catch {
+    try { return JSON.parse(raw); } catch { return { privacyMode: 'full', autoDeleteDays: 0, theme: 'dark' }; }
+  }
 }
 
 export function saveSettings(settings) {
-  localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+  if (_masterKey) {
+    localStorage.setItem(KEYS.settings, CryptoJS.AES.encrypt(JSON.stringify(settings), _masterKey).toString());
+  } else {
+    localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+  }
+}
+
+export function autoDeleteExpired() {
+  const settings = getSettings();
+  if (!settings.autoDeleteDays || settings.autoDeleteDays <= 0) return;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - settings.autoDeleteDays);
+  const entries = getAllEntries().filter(e => new Date(e.createdAt) > cutoff);
+  localStorage.setItem(KEYS.entries, encrypt(entries));
+}
+
+// === RECOVERY (SECURITY QUESTION) ===
+function deriveBackupKey(answer) {
+  return CryptoJS.PBKDF2(answer.toLowerCase().trim(), getSalt(), { keySize: 256/32, iterations: 100 }).toString();
+}
+
+export function setSecurityQuestion(question, answer) {
+  const normalized = answer.toLowerCase().trim();
+  const data = { question, answerHash: CryptoJS.SHA256(normalized).toString() };
+  localStorage.setItem(KEYS.recovery, JSON.stringify(data));
+
+  if (_masterKey) {
+    const backupKey = deriveBackupKey(normalized);
+    localStorage.setItem(KEYS.backup, CryptoJS.AES.encrypt(_masterKey, backupKey).toString());
+  }
+}
+
+export function getSecurityQuestion() {
+  const raw = localStorage.getItem(KEYS.recovery);
+  if (!raw) return null;
+  try { return JSON.parse(raw).question; } catch { return null; }
+}
+
+export function hasSecurityQuestion() {
+  return !!localStorage.getItem(KEYS.recovery);
+}
+
+export function verifySecurityAnswer(answer) {
+  const raw = localStorage.getItem(KEYS.recovery);
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    return CryptoJS.SHA256(answer.toLowerCase().trim()).toString() === data.answerHash;
+  } catch { return false; }
+}
+
+export function recoverWithAnswer(answer) {
+  const raw = localStorage.getItem(KEYS.recovery);
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    const normalized = answer.toLowerCase().trim();
+    const hash = CryptoJS.SHA256(normalized).toString();
+    if (hash !== data.answerHash) return false;
+    const backupKey = deriveBackupKey(normalized);
+    const encryptedMaster = localStorage.getItem(KEYS.backup);
+    if (!encryptedMaster) return false;
+    _masterKey = CryptoJS.AES.decrypt(encryptedMaster, backupKey).toString(CryptoJS.enc.Utf8);
+    return true;
+  } catch { return false; }
+}
+
+export function removeSecurityQuestion() {
+  localStorage.removeItem(KEYS.recovery);
+  localStorage.removeItem(KEYS.backup);
 }
 
 // === DANGER ===
 export function clearAllData() {
   Object.values(KEYS).forEach(k => localStorage.removeItem(k));
-  _key = null;
+  _masterKey = null;
 }
 
 // === DEMO DATA ===

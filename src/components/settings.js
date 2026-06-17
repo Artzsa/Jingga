@@ -1,6 +1,6 @@
 // === JINGGA SETTINGS ===
 import { navigate, renderNav } from './app.js';
-import { getSettings, saveSettings, clearAllData, getAllEntries } from '../data/storage.js';
+import { getSettings, saveSettings, clearAllData, getAllEntries, getSecurityQuestion, hasSecurityQuestion, removeSecurityQuestion } from '../data/storage.js';
 
 export function renderSettings() {
   const el = document.createElement('div');
@@ -53,6 +53,23 @@ export function renderSettings() {
         </div>
         <button class="btn btn-secondary btn-sm" id="btn-change-pin">Ubah PIN</button>
       </div>
+    </div>
+
+    <!-- Security Question -->
+    <div class="card mt-4 animate-in animate-delay-2">
+      <h3 class="mb-4">🔒 Pertanyaan Keamanan</h3>
+      <div class="flex items-center justify-between">
+        <div>
+          <p>${hasSecurityQuestion() ? '✅ Sudah diatur' : '❌ Belum diatur'}</p>
+          <p class="text-muted" style="font-size:var(--fs-sm)">${hasSecurityQuestion() ? getSecurityQuestion() : 'Gunakan untuk memulihkan akses jika lupa PIN'}</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-security-q">
+          ${hasSecurityQuestion() ? 'Ganti' : 'Atur'}
+        </button>
+      </div>
+      ${hasSecurityQuestion() ? `
+      <button class="btn btn-ghost btn-sm mt-3 text-muted" id="btn-remove-security-q" style="font-size:var(--fs-xs);color:var(--zona-merah)">Hapus pertanyaan keamanan</button>
+      ` : ''}
     </div>
 
     <!-- Auto Delete -->
@@ -109,9 +126,22 @@ export function renderSettings() {
       saveSettings(settings);
     });
 
+    // Security Question
+    el.querySelector('#btn-security-q')?.addEventListener('click', () => {
+      navigate('onboarding', { startStep: 2, returnTo: 'settings' }); // Ubah PIN dulu baru security question
+    });
+    el.querySelector('#btn-remove-security-q')?.addEventListener('click', () => {
+      if (confirm('Hapus pertanyaan keamanan? Kamu tidak bisa reset PIN tanpa jawaban.')) {
+        if (confirm('Yakin? Jika lupa PIN nanti, data akan terhapus.')) {
+          removeSecurityQuestion();
+          navigate('settings');
+        }
+      }
+    });
+
     // Change PIN
     el.querySelector('#btn-change-pin')?.addEventListener('click', () => {
-      navigate('onboarding'); // Reuse onboarding PIN step
+      navigate('onboarding', { startStep: 2, returnTo: 'settings' }); // Langsung ke step PIN
     });
 
     // Export

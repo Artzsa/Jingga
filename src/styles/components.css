@@ -393,3 +393,102 @@
 }
 .dim-legend-item > span:first-child { font-size: 1.1rem; }
 
+/* ── DESKTOP ─────────────────────────────────── */
+@media (min-width: 768px) {
+  /* Top navigation bar */
+  .bottom-nav {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-6);
+    background: rgba(15, 13, 11, 0.85);
+    backdrop-filter: blur(16px);
+    border-top: none;
+    border-bottom: 1px solid var(--glass-border);
+    z-index: 50;
+  }
+
+  .nav-item {
+    flex-direction: row;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .nav-item.active {
+    background: rgba(249,115,22,0.12);
+    border: none;
+    color: var(--jingga-400);
+  }
+  .nav-icon { font-size: 1.2rem; }
+
+  .screen-scroll {
+    padding-bottom: var(--sp-6);
+  }
+
+  /* Home: 2 column layout */
+  .home-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+  }
+  .home-grid-full { grid-column: 1 / -1; }
+  .home-header { padding-top: var(--sp-6); }
+
+  /* Dashboard: 4 column stats, 2 column charts */
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .dash-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+  }
+  .dash-charts-full { grid-column: 1 / -1; }
+
+  /* Reflection: radar + scores side by side */
+  .reflection-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+    align-items: start;
+  }
+
+  /* History: 2 column grid */
+  .history-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3);
+  }
+  .history-date-header { grid-column: 1 / -1; }
+  .history-entry-card { margin-bottom: 0; }
+
+  /* Settings: wider cards */
+  .privacy-options {
+    flex-direction: row;
+  }
+  .privacy-option { flex: 1; }
+
+  /* Components adjustments */
+  .mood-emoji { font-size: 2rem; }
+  .mood-text { font-size: 10px; }
+  .home-prompt { padding: var(--sp-6); }
+  #journal-textarea { max-width: 600px; margin: 0 auto; }
+  .onboarding-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+  }
+  .crisis-hotlines {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3);
+  }
+  .modal-content { max-width: 560px; border-radius: var(--radius-xl); }
+}
+

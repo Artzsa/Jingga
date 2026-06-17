@@ -1,14 +1,16 @@
 // === JINGGA ONBOARDING ===
 import { navigate } from './app.js';
-import { setPIN, setOnboarded } from '../data/storage.js';
+import { setPIN, setOnboarded, setSecurityQuestion, hasSecurityQuestion } from '../data/storage.js';
 
-export function renderOnboarding() {
+export function renderOnboarding(data = {}) {
   const el = document.createElement('div');
   el.className = 'screen';
   el.id = 'onboarding-screen';
 
-  let step = 0;
-  const steps = [renderWelcome, renderPrivacy, renderPinSetup, renderReady];
+  let step = data.startStep ?? 0;
+  const isPinChange = step === 2;
+  const returnTo = data.returnTo || 'settings';
+  const steps = [renderWelcome, renderPrivacy, renderPinSetup, renderSecurityQuestion, renderReady];
 
   function render() {
     el.innerHTML = '';
@@ -16,8 +18,21 @@ export function renderOnboarding() {
     el.appendChild(content);
   }
 
-  function nextStep() { if (step < steps.length - 1) { step++; render(); } }
-  function prevStep() { if (step > 0) { step--; render(); } }
+  function nextStep() {
+    if (isPinChange && step >= 2) {
+      navigate(returnTo);
+      return;
+    }
+    if (step < steps.length - 1) { step++; render(); }
+  }
+
+  function prevStep() {
+    if (isPinChange) {
+      navigate(returnTo);
+      return;
+    }
+    if (step > 0) { step--; render(); }
+  }
 
   render();
   return el;
@@ -61,6 +76,7 @@ function renderWelcome(next) {
         <div class="progress-dot"></div>
         <div class="progress-dot"></div>
         <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
       </div>
     </div>
   `;
@@ -92,6 +108,7 @@ function renderPrivacy(next, prev) {
     <div class="progress-dots mt-6">
       <div class="progress-dot"></div>
       <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
       <div class="progress-dot"></div>
       <div class="progress-dot"></div>
     </div>
@@ -132,6 +149,7 @@ function renderPinSetup(next, prev) {
       <div class="progress-dot"></div>
       <div class="progress-dot"></div>
       <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
       <div class="progress-dot"></div>
     </div>
   `;
@@ -209,6 +227,77 @@ function renderPinSetup(next, prev) {
   return div;
 }
 
+const SECURITY_QUESTIONS = [
+  "Apa nama hewan peliharaan pertamamu?",
+  "Apa nama kota kelahiran ibumu?",
+  "Apa makanan favoritmu saat kecil?",
+  "Apa nama sekolah dasar pertamamu?",
+  "Siapa tokoh idola masa kecilmu?",
+  "Apa hobi yang paling kamu sukai saat remaja?",
+];
+
+function renderSecurityQuestion(next, prev) {
+  const div = document.createElement('div');
+  div.className = 'onboarding-step';
+  div.innerHTML = `
+    <div class="animate-in" style="flex:1;display:flex;flex-direction:column">
+      <div class="onboarding-icon" style="text-align:center">🔒</div>
+      <h2 class="mt-4">Pertanyaan Keamanan</h2>
+      <p class="text-muted mt-2">Buat cadangan jika kamu lupa PIN. Pilih pertanyaan dan isi jawabannya.</p>
+      <div class="card mt-6">
+        <label style="font-size:var(--fs-sm);font-weight:600;display:block;margin-bottom:var(--sp-2)">Pilih pertanyaan</label>
+        <select id="sq-question" style="background:var(--bg-elevated);border:1px solid var(--glass-border);color:var(--text-primary);padding:var(--sp-3);border-radius:var(--radius-md);width:100%">
+          ${SECURITY_QUESTIONS.map((q,i) => `<option value="${i}">${q}</option>`).join('')}
+        </select>
+      </div>
+      <div class="card mt-4">
+        <label style="font-size:var(--fs-sm);font-weight:600;display:block;margin-bottom:var(--sp-2)">Jawaban</label>
+        <input type="text" id="sq-answer" placeholder="Ketik jawabanmu..." autocomplete="off" style="background:var(--bg-elevated)">
+        <p class="text-muted mt-2" style="font-size:var(--fs-xs)">Gunakan kata yang mudah kamu ingat. Jawaban tidak bisa diganti nanti tanpa PIN lama.</p>
+      </div>
+      <p class="text-muted mt-4" style="font-size:var(--fs-xs);text-align:center">
+        Atau <button class="btn btn-ghost" id="sq-skip" style="font-size:var(--fs-xs);text-decoration:underline">lewati</button> — kamu bisa atur nanti di Pengaturan
+      </p>
+    </div>
+    <div class="progress-dots mt-6">
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+    </div>
+  `;
+  const btns = document.createElement('div');
+  btns.className = 'flex gap-3 mt-8';
+  btns.innerHTML = `<button class="btn btn-ghost" id="sq-back">← Kembali</button>`;
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary btn-block';
+  nextBtn.textContent = 'Simpan →';
+  nextBtn.addEventListener('click', () => {
+    const qIdx = div.querySelector('#sq-question').value;
+    const answer = div.querySelector('#sq-answer').value.trim();
+    if (!answer) {
+      div.querySelector('#sq-answer').focus();
+      div.querySelector('#sq-answer').style.borderColor = 'var(--zona-merah)';
+      return;
+    }
+    setSecurityQuestion(SECURITY_QUESTIONS[qIdx], answer);
+    next();
+  });
+  btns.querySelector('#sq-back').addEventListener('click', prev);
+  btns.appendChild(nextBtn);
+  div.appendChild(btns);
+
+  setTimeout(() => {
+    div.querySelector('#sq-skip')?.addEventListener('click', () => next());
+    div.querySelector('#sq-answer')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') nextBtn.click();
+    });
+  }, 0);
+
+  return div;
+}
+
 function renderReady(next) {
   const div = document.createElement('div');
   div.className = 'onboarding-step';
@@ -223,6 +312,7 @@ function renderReady(next) {
       </div>
     </div>
     <div class="progress-dots mt-6">
+      <div class="progress-dot"></div>
       <div class="progress-dot"></div>
       <div class="progress-dot"></div>
       <div class="progress-dot"></div>
